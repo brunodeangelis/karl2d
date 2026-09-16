@@ -1,5 +1,6 @@
 cbuffer constants : register(b0) {
 	float4x4 view_projection;
+	float grayscale;
 }
 struct vs_in {
 	float3 position : position;
@@ -22,5 +23,7 @@ vs_out vs_main(vs_in input) {
 }
 float4 ps_main(vs_out input) : SV_TARGET {
 	float4 c = tex.Sample(smp, input.texcoord);
-	return c * input.color;
+	c *= input.color;
+	c.rgb = lerp(c.rgb, dot(c.rgb, float3(0.299, 0.587, 0.114)).xxx, grayscale);
+	return c;
 }
